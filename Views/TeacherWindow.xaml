@@ -1,0 +1,210 @@
+<Window x:Class="DziennikSzkolny.Views.TeacherWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:conv="clr-namespace:DziennikSzkolny.Converters"
+        Title="Dziennik Szkolny – Nauczyciel"
+        Height="720" Width="1100"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource LightBrush}">
+
+    <Window.Resources>
+        <conv:StringToVisibilityConverter x:Key="StrVis"/>
+        <conv:BoolToVisibilityConverter x:Key="BoolVis"/>
+        <conv:InverseBoolToVisibilityConverter x:Key="InvBoolVis"/>
+        <conv:BoolToErrorColorConverter x:Key="ErrColor"/>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="220"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <Border Grid.Column="0" Background="{StaticResource SidebarBrush}">
+            <DockPanel>
+                <Border DockPanel.Dock="Top" Background="{StaticResource PrimaryBrush}" Padding="20,24">
+                    <StackPanel>
+                        <TextBlock Text="👨‍🏫" FontSize="32" HorizontalAlignment="Center"/>
+                        <TextBlock Text="Panel Nauczyciela" Foreground="White" FontWeight="Bold"
+                                   FontSize="13" HorizontalAlignment="Center" Margin="0,8,0,0"/>
+                        <TextBlock Text="{Binding Teacher.FullName}" Foreground="#BDC3C7"
+                                   FontSize="11" HorizontalAlignment="Center" Margin="0,4,0,0"
+                                   TextWrapping="Wrap" TextAlignment="Center"/>
+                    </StackPanel>
+                </Border>
+
+                <StackPanel DockPanel.Dock="Top" Margin="0,20,0,0">
+                    <TextBlock Text="TWOJE KLASY" Foreground="#7F8C8D" FontSize="10" FontWeight="Bold" Margin="20,0,0,8"/>
+                    <ListBox ItemsSource="{Binding Classes}" SelectedItem="{Binding SelectedClass}"
+                             Background="Transparent" BorderThickness="0">
+                        <ListBox.ItemContainerStyle>
+                            <Style TargetType="ListBoxItem">
+                                <Setter Property="Background" Value="Transparent"/>
+                                <Setter Property="Foreground" Value="#BDC3C7"/>
+                                <Setter Property="Padding" Value="20,12"/>
+                                <Setter Property="FontSize" Value="13"/>
+                                <Setter Property="Cursor" Value="Hand"/>
+                                <Style.Triggers>
+                                    <Trigger Property="IsSelected" Value="True">
+                                        <Setter Property="Background" Value="{StaticResource AccentBrush}"/>
+                                        <Setter Property="Foreground" Value="White"/>
+                                    </Trigger>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter Property="Background" Value="{StaticResource SidebarHoverBrush}"/>
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </ListBox.ItemContainerStyle>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding Name}"/>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </StackPanel>
+
+                <Button DockPanel.Dock="Bottom" Content="🚪  Wyloguj" Style="{StaticResource SidebarButton}"
+                        Click="OnLogout" Margin="0,0,0,10"/>
+            </DockPanel>
+        </Border>
+
+        <Grid Grid.Column="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <Border Grid.Row="0" Background="White" BorderBrush="{StaticResource BorderBrush}"
+                    BorderThickness="0,0,0,1" Padding="24,16">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" FontSize="18" FontWeight="Bold"
+                               Foreground="{StaticResource TextDarkBrush}" VerticalAlignment="Center">
+                        <Run Text="Klasa: "/>
+                        <Run Text="{Binding SelectedClass.Name, FallbackValue='Wybierz klasę z listy'}"/>
+                    </TextBlock>
+                    <Button Grid.Column="1" Content="✚ Dodaj Ocenę" Style="{StaticResource SuccessButton}"
+                            Command="{Binding AddGradeFormCommand}"
+                            Visibility="{Binding IsEditingGrade, Converter={StaticResource InvBoolVis}}"/>
+                </Grid>
+            </Border>
+
+            <Border Grid.Row="1" Background="{StaticResource CardBrush}" BorderBrush="{StaticResource BorderBrush}"
+                    BorderThickness="0,0,0,1" Padding="24,10">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="Filtruj:" VerticalAlignment="Center" Margin="0,0,12,0"
+                               FontWeight="SemiBold" Foreground="{StaticResource TextDarkBrush}"/>
+                    <TextBlock Text="Przedmiot:" VerticalAlignment="Center" Margin="0,0,8,0" FontSize="13"/>
+                    <ComboBox Style="{StaticResource ModernComboBox}" Width="200"
+                              ItemsSource="{Binding Subjects}"
+                              SelectedItem="{Binding FilterSubject}"
+                              DisplayMemberPath="Name"
+                              Margin="0,0,16,0"/>
+                    <TextBlock Text="Szukaj ucznia:" VerticalAlignment="Center" Margin="0,0,8,0" FontSize="13"/>
+                    <TextBox Style="{StaticResource ModernTextBox}" Width="200"
+                             Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                             Margin="0,0,12,0"/>
+                    <Button Content="✕ Wyczyść" Style="{StaticResource SecondaryButton}"
+                            Command="{Binding ClearFilterCommand}"/>
+                </StackPanel>
+            </Border>
+
+            <DataGrid Grid.Row="2"
+                      ItemsSource="{Binding Grades}"
+                      SelectedItem="{Binding SelectedGrade}"
+                      Style="{StaticResource ModernDataGrid}"
+                      AutoGenerateColumns="False"
+                      IsReadOnly="True"
+                      SelectionMode="Single"
+                      CanUserSortColumns="True">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Uczeń" Binding="{Binding StudentName}" Width="*" SortMemberPath="StudentName"/>
+                    <DataGridTextColumn Header="Przedmiot" Binding="{Binding SubjectName}" Width="*" SortMemberPath="SubjectName"/>
+                    <DataGridTextColumn Header="Ocena" Binding="{Binding Value}" Width="80" SortMemberPath="Value"/>
+                    <DataGridTextColumn Header="Data" Binding="{Binding Date, StringFormat=dd.MM.yyyy}" Width="120" SortMemberPath="Date"/>
+                    <DataGridTemplateColumn Header="Akcje" Width="160" IsReadOnly="True">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal" Margin="4,2">
+                                    <Button Content="✎ Edytuj" Style="{StaticResource PrimaryButton}"
+                                            Margin="0,0,6,0" FontSize="11" Padding="8,4"
+                                            Command="{Binding DataContext.EditGradeCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                            CommandParameter="{Binding}"/>
+                                    <Button Content="✕" Style="{StaticResource DangerButton}" FontSize="11" Padding="8,4"
+                                            Command="{Binding DataContext.DeleteGradeCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                            CommandParameter="{Binding}"/>
+                                </StackPanel>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                </DataGrid.Columns>
+            </DataGrid>
+
+            <Border Grid.Row="3" Visibility="{Binding IsEditingGrade, Converter={StaticResource BoolVis}}"
+                    Background="White" BorderBrush="{StaticResource BorderBrush}"
+                    BorderThickness="0,1,0,0" Padding="24,16">
+                <StackPanel>
+                    <TextBlock Text="Formularz Oceny" FontWeight="Bold" FontSize="15" Margin="0,0,0,14"/>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="100"/>
+                            <ColumnDefinition Width="160"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" Margin="0,0,12,0">
+                            <TextBlock Text="Uczeń *" Style="{StaticResource FormLabel}"/>
+                            <ComboBox Style="{StaticResource ModernComboBox}"
+                                      ItemsSource="{Binding Students}"
+                                      SelectedItem="{Binding GradeStudent}"
+                                      DisplayMemberPath="FullName"/>
+                            <TextBlock Text="{Binding GradeStudentError}" Style="{StaticResource ErrorText}"
+                                       Visibility="{Binding GradeStudentError, Converter={StaticResource StrVis}}"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Margin="0,0,12,0">
+                            <TextBlock Text="Przedmiot *" Style="{StaticResource FormLabel}"/>
+                            <ComboBox Style="{StaticResource ModernComboBox}"
+                                      ItemsSource="{Binding Subjects}"
+                                      SelectedItem="{Binding GradeSubject}"
+                                      DisplayMemberPath="Name"/>
+                            <TextBlock Text="{Binding GradeSubjectError}" Style="{StaticResource ErrorText}"
+                                       Visibility="{Binding GradeSubjectError, Converter={StaticResource StrVis}}"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="2" Margin="0,0,12,0">
+                            <TextBlock Text="Ocena (1–6) *" Style="{StaticResource FormLabel}"/>
+                            <TextBox Style="{StaticResource ModernTextBox}"
+                                     Text="{Binding GradeValue, UpdateSourceTrigger=PropertyChanged}"/>
+                            <TextBlock Text="{Binding GradeValueError}" Style="{StaticResource ErrorText}"
+                                       Visibility="{Binding GradeValueError, Converter={StaticResource StrVis}}"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="3" Margin="0,0,12,0">
+                            <TextBlock Text="Data *" Style="{StaticResource FormLabel}"/>
+                            <DatePicker SelectedDate="{Binding GradeDate}"
+                                        BorderBrush="{StaticResource BorderBrush}" FontSize="13"/>
+                            <TextBlock Text="{Binding GradeDateError}" Style="{StaticResource ErrorText}"
+                                       Visibility="{Binding GradeDateError, Converter={StaticResource StrVis}}"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="4" VerticalAlignment="Bottom" Orientation="Horizontal">
+                            <Button Content="💾 Zapisz" Style="{StaticResource SuccessButton}"
+                                    Command="{Binding SaveGradeCommand}" Margin="0,0,8,0"/>
+                            <Button Content="Anuluj" Style="{StaticResource SecondaryButton}"
+                                    Command="{Binding CancelGradeCommand}"/>
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <Border Grid.Row="2" VerticalAlignment="Bottom" Padding="16,10" Panel.ZIndex="99"
+                    Visibility="{Binding StatusMessage, Converter={StaticResource StrVis}}"
+                    Background="{Binding IsError, Converter={StaticResource ErrColor}}">
+                <TextBlock Text="{Binding StatusMessage}" Foreground="White" FontWeight="SemiBold"/>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>
